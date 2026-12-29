@@ -1,8 +1,6 @@
 <?xml version="1.0" encoding="utf-8"?>
 <manifest xmlns:android="http://schemas.android.com/apk/res/android"
-    package="com.inpadroid.app"
-    android:versionCode="1"
-    android:versionName="0.1.0">
+    package="com.inpadroid.app">
 
   <uses-sdk android:minSdkVersion="23" android:targetSdkVersion="36" />
 

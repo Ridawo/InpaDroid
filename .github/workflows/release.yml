@@ -17,6 +17,25 @@ jobs:
     env:
       TFM: net10.0-android36.1
     steps:
+      # First step, so that a bad tag fails before anything is installed.
+      # Formula and limits: docs/RELEASING.md.
+      - name: Derive version from tag
+        id: version
+        env:
+          TAG: ${{ github.ref_name }}
+        run: |
+          re='^v(0|[1-9][0-9]{0,3})\.(0|[1-9][0-9]{0,2})\.(0|[1-9][0-9]{0,2})$'
+          if [[ "$TAG" =~ $re ]]; then
+            major=${BASH_REMATCH[1]} minor=${BASH_REMATCH[2]} patch=${BASH_REMATCH[3]}
+            code=$(( major * 1000000 + minor * 1000 + patch ))
+            if (( major <= 2099 && code > 0 )); then
+              printf 'name=%s\ncode=%s\n' "${TAG#v}" "$code" >> "$GITHUB_OUTPUT"
+              echo "versionName ${TAG#v}, versionCode $code"
+              exit 0
+            fi
+          fi
+          echo "::error title=Invalid release tag::Tag '$TAG' is not vMAJOR.MINOR.PATCH (no leading zeros or suffixes; MAJOR up to 2099, MINOR and PATCH up to 999; not v0.0.0)."
+          exit 1
       - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262 # v4.4.0
         with:
           submodules: recursive
@@ -54,6 +73,8 @@ jobs:
         # Passwords go through env vars (env:NAME syntax) so they stay off the command line.
         env:
           RELEASE_KEY: ${{ steps.sign.outputs.release_key }}
+          VERSION_NAME: ${{ steps.version.outputs.name }}
+          VERSION_CODE: ${{ steps.version.outputs.code }}
           KEYSTORE_PASS: ${{ secrets.ANDROID_KEYSTORE_PASSWORD }}
           KEY_ALIAS: ${{ secrets.ANDROID_KEY_ALIAS }}
           KEY_PASS: ${{ secrets.ANDROID_KEY_PASSWORD }}
@@ -65,6 +86,8 @@ jobs:
           fi
           dotnet publish src/InpaDroid/InpaDroid.csproj -c Release -f "$TFM" \
             -p:JavaSdkDirectory="$JAVA_HOME" \
+            -p:ApplicationDisplayVersion="$VERSION_NAME" \
+            -p:ApplicationVersion="$VERSION_CODE" \
             -p:AcceptAndroidSDKLicenses=True \
             -p:InstallAndroidDependencies=True \
             -p:AndroidKeyStore=true \
