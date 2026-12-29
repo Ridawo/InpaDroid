@@ -1,6 +1,6 @@
 # Releasing
 
-Releases are built by `.github/workflows/release.yml` when a tag starting with `v` is pushed.
+Releases are built by `.github/workflows/release.yml` when a tag starting with `v` is pushed. The tag must have the form `vMAJOR.MINOR.PATCH` (see [Versioning](#versioning)).
 
 ```sh
 git tag v0.1.0
@@ -8,6 +8,42 @@ git push origin v0.1.0
 ```
 
 The workflow builds the Release APK, signs it and attaches `InpaDroid-<tag>.apk` and its checksum `InpaDroid-<tag>.apk.sha256` to a GitHub Release with auto-generated notes. Verify a download with `sha256sum -c InpaDroid-<tag>.apk.sha256`.
+
+## Versioning
+
+The tag is the only source of the version of a release. The workflow passes it to `dotnet publish`:
+
+| Android | MSBuild property | Value for tag `v1.2.3` |
+|---|---|---|
+| `versionName` | `ApplicationDisplayVersion` | `1.2.3` (the tag without `v`) |
+| `versionCode` | `ApplicationVersion` | `1002003` |
+
+`versionCode = MAJOR * 1000000 + MINOR * 1000 + PATCH`, so a higher semantic version always gets a higher code (`v0.1.0` is 1000, `v0.1.10` is 1010, `v0.2.0` is 2000, `v1.0.0` is 1000000).
+
+Limits, checked in the first step of the workflow:
+
+- `MAJOR` is 0 to 2099 (Android tooling caps `versionCode` at 2100000000); `MINOR` and `PATCH` are 0 to 999.
+- No leading zeros, and `v0.0.0` is rejected because its code would be 0.
+- Pre-release and build suffixes (`v1.2.3-beta`, `v1.2.3+5`) are rejected: they would share the code of the final version.
+
+A patch to an older line (`v0.1.1` after `v0.2.0`) gets a lower code than the newer release, so it does not install as an update over it.
+
+Do not add `android:versionCode` or `android:versionName` to `AndroidManifest.xml`: values there take precedence over the MSBuild properties and would override the tag. Local builds use the defaults in `InpaDroid.csproj`.
+
+## Release checklist
+
+1. Update `main` (`git switch main && git pull`) and check that CI is green on that commit.
+2. Run the tests: `dotnet test tests/InpaDroid.Tests`.
+3. Check that the four [signing secrets](#signing-secrets) are set; otherwise the result is a debug-signed pre-release.
+4. Optionally set the local defaults in `InpaDroid.csproj` to the new version (through a pull request).
+5. Tag and push: `git tag vX.Y.Z && git push origin vX.Y.Z`.
+6. Download the APK and its `.sha256` file into one directory and verify them with the Android SDK build tools:
+
+   ```sh
+   sha256sum -c InpaDroid-vX.Y.Z.apk.sha256
+   apksigner verify --print-certs InpaDroid-vX.Y.Z.apk   # the certificate must be yours, not "CN=Android Debug"
+   aapt2 dump badging InpaDroid-vX.Y.Z.apk | head -1     # versionName and versionCode must match the tag
+   ```
 
 ## Signing secrets
 
