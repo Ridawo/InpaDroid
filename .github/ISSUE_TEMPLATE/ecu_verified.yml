@@ -1,0 +1,73 @@
+name: ECU verified in a real car
+description: Report what worked and what failed on an ECU of your own car
+title: "[ECU verified] "
+body:
+  - type: markdown
+    attributes:
+      value: |
+        Report only what you saw on a real car. These fields feed the table in [docs/verified-ecus.md](https://github.com/Ridawo/InpaDroid/blob/main/docs/verified-ecus.md); you can also open a pull request that edits it. You can write in English or Spanish.
+
+        1. Connect the app to your car and open the ECU from the chassis menu.
+        2. Check that identification (IDENT) answers and that the fault memory can be read.
+        3. Check the status pages and, if you dare, the actions (STEUERN_*). Actions activate real components, so read the warning first.
+
+        - **Do not attach BMW proprietary files** (`.prg`, `.grp`, `.ipo`, INPA or EDIABAS data).
+        - **Remove the VIN** from screenshots and reports.
+        - **Security problem?** Follow [SECURITY.md](https://github.com/Ridawo/InpaDroid/security/policy) instead.
+  - type: input
+    id: car
+    attributes:
+      label: Car (chassis, model, year, engine)
+      placeholder: E39 525d, 2002, M57
+    validations:
+      required: true
+  - type: input
+    id: ecu
+    attributes:
+      label: ECU
+      description: Name as shown in the chassis menu.
+      placeholder: Motor diésel (DDE)
+    validations:
+      required: true
+  - type: input
+    id: sgbd
+    attributes:
+      label: SGBD and exact variant reported by IDENT
+      placeholder: D_0012 (DDE40KW0)
+    validations:
+      required: true
+  - type: textarea
+    id: jobs
+    attributes:
+      label: Jobs that worked
+      placeholder: IDENT, FS_LESEN, status pages OK; STEUERN_E_LUEFTER not tested
+    validations:
+      required: true
+  - type: textarea
+    id: failures
+    attributes:
+      label: Jobs that failed or showed wrong values
+      description: Job name and exact error text. Leave empty if everything you tried worked.
+  - type: dropdown
+    id: result
+    attributes:
+      label: Verified in real car
+      options:
+        - Everything I tested worked
+        - Partial (something failed)
+    validations:
+      required: true
+  - type: input
+    id: contributor
+    attributes:
+      label: Contributor
+      description: GitHub handle to show in the table. Leave empty to stay out of it.
+  - type: checkboxes
+    id: confirm
+    attributes:
+      label: Before submitting
+      options:
+        - label: I tested this on a real car.
+          required: true
+        - label: I have not attached BMW proprietary files, and I removed the VIN from everything I attached.
+          required: true

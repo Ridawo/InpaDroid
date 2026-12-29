@@ -1,0 +1,93 @@
+name: Bug report
+description: Something in the app fails or shows wrong data
+title: "[Bug] "
+body:
+  - type: markdown
+    attributes:
+      value: |
+        You can write in English or Spanish.
+
+        - **Security problem?** Do not report it here. Follow [SECURITY.md](https://github.com/Ridawo/InpaDroid/security/policy).
+        - **Do not attach BMW proprietary files** (`.prg`, `.grp`, `.ipo`, INPA or EDIABAS data).
+        - **Remove the VIN** from screenshots, reports, CSV files and logs before attaching them.
+  - type: input
+    id: app-version
+    attributes:
+      label: App version
+      description: Shown in the Information card on the home screen, or the release tag.
+    validations:
+      required: true
+  - type: input
+    id: phone
+    attributes:
+      label: Phone and Android version
+      placeholder: Phone model, Android 14
+    validations:
+      required: true
+  - type: dropdown
+    id: adapter
+    attributes:
+      label: Adapter type
+      options:
+        - K+DCAN USB cable (FTDI)
+        - ENET
+        - ELM327 Bluetooth
+        - ELM327 Wi-Fi
+        - No adapter / not connected to a car
+    validations:
+      required: true
+  - type: input
+    id: chassis
+    attributes:
+      label: Chassis
+      description: Write "none" if the problem is not tied to a car.
+      placeholder: E39
+    validations:
+      required: true
+  - type: input
+    id: ecu
+    attributes:
+      label: ECU / SGBD
+      description: Write "none" if the problem is not tied to an ECU.
+      placeholder: DDE, D_0012 (DDE40KW0)
+    validations:
+      required: true
+  - type: textarea
+    id: failed-step
+    attributes:
+      label: Step that failed
+      description: What you were doing, on which screen, and what you expected.
+    validations:
+      required: true
+  - type: textarea
+    id: error-text
+    attributes:
+      label: Exact error text
+      description: Copy it as the app shows it, or attach a screenshot with the VIN removed. Write "no error" if there is none.
+    validations:
+      required: true
+  - type: dropdown
+    id: indicators
+    attributes:
+      label: Were Battery and Ignition green?
+      options:
+        - Both green
+        - Only Battery
+        - Only Ignition
+        - Neither
+        - Not connected to a car
+    validations:
+      required: true
+  - type: textarea
+    id: logs
+    attributes:
+      label: Logcat (crashes only)
+      description: Output of `adb logcat -d`. Remove the VIN and any other personal data first.
+      render: text
+  - type: checkboxes
+    id: confirm
+    attributes:
+      label: Before submitting
+      options:
+        - label: I have not attached BMW proprietary files, and I removed the VIN from everything I attached.
+          required: true
