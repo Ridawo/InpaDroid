@@ -13,36 +13,24 @@ public static class HistoryStore
 
     static string Dir(Context ctx) => Path.Combine(ctx.FilesDir?.AbsolutePath ?? "", "history");
 
-    /// <summary>Guarda la sesión si la lectura fue correcta. Nunca lanza: el historial no puede estropear una lectura.</summary>
-    public static void Save(Context ctx, string chassis, string ecuTitle, string sgbd, string kind, JobResult faults)
+    /// <summary>Guarda la sesión si la lectura fue correcta. Nunca lanza: devuelve false si no se ha podido escribir.</summary>
+    public static bool Save(Context ctx, string chassis, string ecuTitle, string sgbd, string kind, JobResult faults)
     {
         try
         {
             if (!faults.Ok)
-                return;
+                return false;
             var now = DateTime.UtcNow;
             var rec = SessionRecord.FromFaults(now, chassis, ecuTitle, sgbd, kind, faults);
-            var dir = Dir(ctx);
-            Directory.CreateDirectory(dir);
             // Nombre plano y saneado: la fecha ordena los archivos y el tipo evita choques en el mismo instante.
             var safeKind = new string((kind ?? "").Where(char.IsAsciiLetterOrDigit).ToArray());
-            File.WriteAllText(Path.Combine(dir, $"{now:yyyyMMddTHHmmssfff}_{safeKind}.json"), rec.ToJson());
-            Prune(dir);
+            return HistoryFiles.Save(Dir(ctx), $"{now:yyyyMMddTHHmmssfff}_{safeKind}.json", rec.ToJson(), MaxFiles);
         }
         catch
         {
             // Mejor esfuerzo.
+            return false;
         }
-    }
-
-    static void Prune(string dir)
-    {
-        var files = Directory.GetFiles(dir, "*.json");
-        if (files.Length <= MaxFiles)
-            return;
-        Array.Sort(files, StringComparer.Ordinal);
-        foreach (var f in files.Take(files.Length - MaxFiles))
-            File.Delete(f);
     }
 
     /// <summary>Todas las sesiones legibles, la más reciente primero. Los archivos corruptos se ignoran.</summary>
