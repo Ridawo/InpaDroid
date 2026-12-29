@@ -5,7 +5,8 @@
     <RootNamespace>InpaDroid</RootNamespace>
     <AssemblyName>InpaDroid</AssemblyName>
     <ApplicationId>com.inpadroid.app</ApplicationId>
-    <ApplicationVersion>1</ApplicationVersion>
+    <!-- Defaults for local builds; the release workflow overrides both from the tag (docs/RELEASING.md). -->
+    <ApplicationVersion>1000</ApplicationVersion>
     <ApplicationDisplayVersion>0.1.0</ApplicationDisplayVersion>
     <OutputType>Exe</OutputType>
     <SupportedOSPlatformVersion>23</SupportedOSPlatformVersion>
